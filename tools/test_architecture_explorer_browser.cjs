@@ -71,6 +71,10 @@ async function main(){
         assert.equal(await page.title(),'Vision Evolution Lab');
         assert.equal(await page.$eval('html',el=>el.dataset.build),manifest.build);
         assert.equal(await page.evaluate(()=>window.VisionLab.getActiveModel()),'yolox');
+        const raceBundleNote=await page.$eval('#race-benchmark-runtime',el=>el.textContent);
+        assert.match(raceBundleNote,/ort\.webgpu\.min\.js \(webgpu-asyncify\)/);
+        assert.match(raceBundleNote,/Transformers\.js rows use a separate runtime/);
+        assert.match(await page.$eval('.race-benchmark-row.head',el=>el.textContent),/Provider \/ device/);
         assert.equal(await page.evaluate(()=>Boolean(window.VisionLab.getImage())),false);
         const assertTimelineExpanded=async stage=>{
           const state=await page.$eval('#timeline-picker',el=>({tag:el.tagName,hidden:el.hidden,display:getComputedStyle(el).display,rendered:el.getClientRects().length>0,collapsible:el.matches('details')||Boolean(el.querySelector(':scope > summary')),hideAction:[...el.querySelectorAll('button')].some(button=>/hide timeline|browse experiments/i.test(button.textContent))}));

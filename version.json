@@ -1,6 +1,6 @@
 {
-  "version": "0.27.2",
-  "build": "2026.10.18-v0.27.2",
-  "published": "2026-10-18",
+  "version": "0.27.3",
+  "build": "2026.12.04-v0.27.3",
+  "published": "2026-12-04",
   "cacheStrategy": "version-manifest-no-store"
 }

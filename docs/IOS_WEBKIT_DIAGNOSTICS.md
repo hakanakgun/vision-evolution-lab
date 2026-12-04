@@ -99,7 +99,7 @@ Deep mode keeps the focused evidence path needed if an abrupt reload returns:
 - window `error`, `unhandledrejection`, lifecycle, navigation, cache/fetch, session create/release, first-allocation, and RT-DETR pipeline boundaries;
 - copyable Black Box text and full diagnostic JSON.
 
-For controlled ORT comparison, `?ort=jsep` and `?ort=wasm` remain available independently of `diag=3`. Do not load both ORT bundles into the same page.
+For controlled direct-ORT comparison, `?ort=webgpu` and `?ort=wasm` work independently of `diag=3`. The legacy `?ort=jsep` selects WebGPU / Asyncify, not true JSEP. Do not load both bundles into the same page.
 
 The diagnostic export does not claim to know process RSS. `performance.memory` remains unavailable where the browser does not expose it. WASM linear-memory bytes are only valid if an actual runtime object exposes them.
 
@@ -230,7 +230,7 @@ On iOS/iPadOS:
 - RT-DETR R18: unchanged independent Transformers.js runtime, normally WebGPU fp16 with WASM q8 fallback
 - RT-DETRv2 R18: independent Transformers.js runtime, normally WebGPU fp16 with WASM q8 fallback
 
-On non-iOS platforms, direct ORT keeps `ort.webgpu.min.js` so YOLOX retains WebGPU-first behavior.
+On non-iOS platforms, direct ORT keeps `ort.webgpu.min.js` (native WebGPU / Asyncify in 1.30.0) so YOLOX retains WebGPU-first behavior.
 
 For controlled comparison, `?ort=jsep` and `?ort=wasm` override the bundle selection for the entire page. Do not load both bundles into the same page.
 
@@ -249,7 +249,7 @@ If the reload recurs:
 1. reproduce once on the normal URL,
 2. retry once with `?diag=3` and export the full diagnostic JSON,
 3. record the last durable stage and selected direct ORT bundle,
-4. only then use `?ort=jsep` or `?ort=wasm` for a controlled A/B if the evidence still points to the direct ORT runtime.
+4. only then use `?ort=webgpu` or `?ort=wasm` for a controlled A/B if the evidence still points to the direct ORT runtime.
 
 Do not treat the 5/5 result as proof of a universal iOS memory limit or as proof that JSEP was the sole historical cause. It is device-level evidence that the architecture mitigation is effective on the tested path.
 

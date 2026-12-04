@@ -66,7 +66,7 @@ for(const [index,code] of [...files.index.matchAll(/<script(?![^>]*\bsrc=)[^>]*>
 }
 
 function loadModelContracts(ortMode='standard-wasm'){
-  const window={VisionRuntimeBootstrap:{ortVersion:'1.30.0',ortMode,ortEntrypoint:ortMode==='jsep'?'ort.webgpu.min.js':'ort.wasm.min.js',isIOS:ortMode!=='jsep',reason:'validation'}};
+  const window={VisionRuntimeBootstrap:{ortVersion:'1.30.0',ortMode,ortEntrypoint:ortMode==='webgpu-asyncify'?'ort.webgpu.min.js':'ort.wasm.min.js',isIOS:ortMode!=='webgpu-asyncify',reason:'validation'}};
   const context={window,Object,Map,Set,Number,Boolean,Array,Error};
   vm.runInNewContext(files.models,context,{filename:'models.js'});
   vm.runInNewContext(files.runtime,context,{filename:'model-runtime.js'});
@@ -167,7 +167,7 @@ for(const script of scriptOrder){
   previous=current;
 }
 
-for(const mode of ['standard-wasm','jsep']){
+for(const mode of ['standard-wasm','webgpu-asyncify']){
   const window=loadModelContracts(mode),registry=window.VisionModels,runtimes=window.VisionRuntimeRegistry;
   check(registry&&runtimes,'model/runtime registry failed to initialize');
   check(runtimes.modelKeys.length>0,'no runnable models declared');
@@ -200,9 +200,9 @@ for(const mode of ['standard-wasm','jsep']){
   check(new Set(prefixes).size===prefixes.length,`${mode}: race prefixes are not unique`);
 }
 const standard=loadModelContracts('standard-wasm').VisionModels;
-const jsep=loadModelContracts('jsep').VisionModels;
+const webgpu=loadModelContracts('webgpu-asyncify').VisionModels;
 check(JSON.stringify(standard.yolox.executionProviders)==='["wasm"]','standard-WASM YOLOX providers regressed');
-check(JSON.stringify(jsep.yolox.executionProviders)==='["webgpu","wasm"]','JSEP YOLOX providers regressed');
+check(JSON.stringify(webgpu.yolox.executionProviders)==='["webgpu","wasm"]','WebGPU bundle YOLOX providers regressed');
 check(metadataRegistry.yolox.capabilities.live?.forceBackend==='wasm','YOLOX Live Camera must stay on the verified WASM path');
 check(files.app.includes("confidence=Number($('live-confidence').value)")&&files.app.includes("{live:true,confidence")&&files.app.includes("$('live-confidence').addEventListener('input'"),'Live Camera confidence must be independent and passed through generic runtime options');
 check(files.app.includes("function drawDetections(canvas,detections,confidence=Number($('confidence').value))")&&files.app.includes("drawDetections(targetCanvas,detections,confidence)"),'shared detection drawing must accept an explicit per-surface confidence override');
@@ -232,10 +232,19 @@ const ios=simulateBootstrap({ua:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Ma
 const desktop=simulateBootstrap({ua:'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/140 Safari/537.36',platform:'MacIntel',maxTouchPoints:0});
 const forceJsep=simulateBootstrap({ua:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)',platform:'iPhone',maxTouchPoints:5,search:'?ort=jsep'});
 const forceWasm=simulateBootstrap({ua:'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)',platform:'MacIntel',maxTouchPoints:0,search:'?ort=wasm'});
-check(ios.config.ortMode==='standard-wasm'&&ios.writes[0]?.includes('ort.wasm.min.js'),'iOS bootstrap must select standard WASM');
-check(desktop.config.ortMode==='jsep'&&desktop.writes[0]?.includes('ort.webgpu.min.js'),'desktop bootstrap must select JSEP/WebGPU');
-check(forceJsep.config.ortMode==='jsep','?ort=jsep override failed');
-check(forceWasm.config.ortMode==='standard-wasm','?ort=wasm override failed');
+const forceWebGpu=simulateBootstrap({ua:'iPhone',platform:'iPhone',maxTouchPoints:5,search:'?ort=webgpu'});
+for(const [label,sim,mode,entry,artifact] of [
+  ['iOS default',ios,'standard-wasm','ort.wasm.min.js','ort-wasm-simd-threaded.wasm'],
+  ['desktop default',desktop,'webgpu-asyncify','ort.webgpu.min.js','ort-wasm-simd-threaded.asyncify.wasm'],
+  ['legacy override',forceJsep,'webgpu-asyncify','ort.webgpu.min.js','ort-wasm-simd-threaded.asyncify.wasm'],
+  ['WebGPU override',forceWebGpu,'webgpu-asyncify','ort.webgpu.min.js','ort-wasm-simd-threaded.asyncify.wasm'],
+  ['WASM override',forceWasm,'standard-wasm','ort.wasm.min.js','ort-wasm-simd-threaded.wasm']
+]){
+  check(sim.config.ortMode===mode&&sim.config.ortEntrypoint===entry&&sim.config.ortExpectedWasmArtifact===artifact&&sim.writes.length===1&&sim.writes[0]?.includes(entry),label+': bundle and artifact metadata must match the single selected ORT entrypoint');
+}
+check(forceJsep.config.override==='jsep'&&forceWebGpu.config.override==='webgpu','legacy query alias must be reported separately from the actual bundle mode');
+check(!files.race.includes('actualOrtWasmArtifact:'),'diagnostics must not label an inferred artifact as observed');
+check(files.index.includes('id="race-benchmark-runtime"'),'benchmark must reserve a separate runtime bundle label');
 
 const expectedTimeMachineKeys=metadataWindow.VisionRuntimeRegistry.modelKeys.filter(key=>metadataWindow.VisionRuntimeRegistry.capabilityEnabled(metadataRegistry[key],'timeMachine'));
 const timelineKeys=timeMachineModels.map(item=>item.key);
