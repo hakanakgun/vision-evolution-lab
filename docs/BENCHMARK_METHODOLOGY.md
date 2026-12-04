@@ -54,6 +54,9 @@ GitHub Pages is normally not cross-origin isolated, so multi-threaded WASM can b
 
 ## 4. Model Race fairness
 
+The Model Race table shows the session provider or pipeline device selected by each completed timed run, separately from the page’s direct ONNX Runtime Web bundle. Transformers.js rows use an independent runtime. If timed runs switch provider, the row says **Mixed** and lists the providers in observed order; do not compare that result as a single-provider benchmark. The labels do not measure device placement for individual operators.
+
+
 Model Race fixes:
 
 - the same **source image**

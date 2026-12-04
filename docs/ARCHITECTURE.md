@@ -95,13 +95,13 @@ Direct ORT models no longer use one bundle on every platform.
 `src/core/runtime-bootstrap.js` selects exactly one ONNX Runtime Web 1.30.0 classic bundle before `src/models/models.js`, `src/app.js`, and `src/models/race.js` execute:
 
 - iOS / iPadOS default: `ort.wasm.min.js` — standard non-JSEP WASM distribution.
-- Other platforms default: `ort.webgpu.min.js` — JSEP/WebGPU-capable distribution so YOLOX can retain its WebGPU-first path.
+- Other platforms default: `ort.webgpu.min.js` — native WebGPU / Asyncify distribution so YOLOX can retain its WebGPU-first path.
 - Diagnostic override: `?ort=wasm` forces the standard WASM bundle.
-- Diagnostic override: `?ort=jsep` forces the JSEP/WebGPU-capable bundle.
+- Diagnostic override: `?ort=webgpu` forces the WebGPU / Asyncify bundle. The old `?ort=jsep` URL is a compatibility alias for the same bundle, not a true JSEP baseline.
 
 The bootstrap uses a parser-ordered script insertion. It intentionally avoids loading both ORT distributions into one page/process because that would add another WASM/native runtime and contaminate the memory question.
 
-Tiny YOLOv2, YOLOv1, SSD-MobileNetV1 INT8, Faster R-CNN 2015, SSD 2016, and LW-DETR-tiny request WASM for their direct-ORT paths. Faster R-CNN uses WASM deliberately for operator coverage and follows the upstream 800/1333 resize plus 32-pixel padding contract; it remains Time Machine-only because the upstream export has a documented dynamic-shape portability issue. YOLOX requests WebGPU first only when the selected direct-ORT bundle is JSEP-capable; under the standard WASM bundle its provider list is WASM-only.
+Tiny YOLOv2, YOLOv1, SSD-MobileNetV1 INT8, Faster R-CNN 2015, SSD 2016, and LW-DETR-tiny request WASM for their direct-ORT paths. Faster R-CNN uses WASM deliberately for operator coverage and follows the upstream 800/1333 resize plus 32-pixel padding contract; it remains Time Machine-only because the upstream export has a documented dynamic-shape portability issue. YOLOX requests WebGPU first only when the selected direct-ORT bundle supports WebGPU; under the standard WASM bundle its provider list is WASM-only.
 
 The application pins `ort.env.wasm.wasmPaths` to the matching 1.30.0 distribution directory. When the page is not cross-origin isolated, `ort.env.wasm.numThreads` is forced to 1. With cross-origin isolation, the app may use up to four threads based on `navigator.hardwareConcurrency`.
 
@@ -217,7 +217,7 @@ A service worker is intentionally not used solely for cache invalidation because
 
 ## Temporary diagnostics
 
-Only `?diag=3` activates bounded deep, crash-safe telemetry. The earlier `diag=1`, `diag=2`, and R1–R4 reclamation matrix were retired in `24a6e47`; their historical evidence remains in the diagnostics document. The independent `?ort=wasm` and `?ort=jsep` bundle controls remain supported. Diagnostics must not change the normal benchmark contract.
+Only `?diag=3` activates bounded deep, crash-safe telemetry. The earlier `diag=1`, `diag=2`, and R1–R4 reclamation matrix were retired in `24a6e47`; their historical evidence remains in the diagnostics document. The independent `?ort=wasm` and `?ort=webgpu` bundle controls remain supported, with `?ort=jsep` retained as a legacy alias. Diagnostics must not change the normal benchmark contract.
 
 See [IOS_WEBKIT_DIAGNOSTICS.md](IOS_WEBKIT_DIAGNOSTICS.md).
 

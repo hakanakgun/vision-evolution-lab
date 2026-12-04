@@ -200,7 +200,7 @@ ${tail||'—'}`;}
       backend:()=>state.yoloProvider.toUpperCase(),
       runtimeInfo:()=>({backend:state.yoloProvider,downloadMs:state.yoloDownloadMs,initMs:state.yoloInitMs,bytes:YOLO.bytes,cacheState:state.yoloCacheState,source:state.yoloSource}),
       inspectionData:()=>state.lastHeadMaps,
-      diagnosticBackends:()=>registry.runtime.directOrtMode==='jsep'?[{value:'auto',label:'Auto'},{value:'webgpu',label:'WebGPU',available:()=>Boolean(navigator.gpu)},{value:'wasm',label:'WASM · JSEP bundle'}]:[{value:'auto',label:'Auto · standard WASM'},{value:'wasm',label:'WASM · standard bundle'}]
+      diagnosticBackends:()=>registry.runtime.directOrtMode==='webgpu-asyncify'?[{value:'auto',label:'Auto'},{value:'webgpu',label:'WebGPU',available:()=>Boolean(navigator.gpu)},{value:'wasm',label:'WASM · WebGPU / Asyncify bundle'}]:[{value:'auto',label:'Auto · standard WASM'},{value:'wasm',label:'WASM · standard bundle'}]
     });
     if(!runtimeRegistry.get('rtdetr'))runtimeRegistry.register('rtdetr',{
       run:(source,canvas,options={})=>runRT(source,canvas,options),
@@ -227,6 +227,8 @@ ${tail||'—'}`;}
   }
   function appendText(parent,tag,text,className=''){const el=document.createElement(tag);if(className)el.className=className;el.textContent=text;parent.appendChild(el);return el}
   function renderRaceScaffold(){
+    const runtimeNote=$('race-benchmark-runtime');
+    if(runtimeNote)runtimeNote.textContent=`Direct ONNX Runtime Web ${registry.runtime.ort}: ${BOOT.ortEntrypoint||'entrypoint unknown'} (${BOOT.ortMode||'bundle unknown'}). Transformers.js rows use a separate runtime. The table lists the provider or device selected for the timed runs, not per-operator placement.`;
     const specs=getRaceSpecs(null,null,{benchmarking:true}),results=$('race-results'),bench=$('race-benchmark-body'),diff=$('race-diff-grid'),architecture=$('race-architecture'),work=$('race-work-canvases');
     if(!results||!bench||!diff||!architecture||!work)throw new Error('Model Race scaffold containers are missing.');
     results.replaceChildren();bench.replaceChildren();diff.replaceChildren();architecture.replaceChildren();
@@ -286,7 +288,7 @@ ${tail||'—'}`;}
   function getDiagnosticBackendSelection(){const out={};document.querySelectorAll('[data-diag-backend]').forEach(select=>{if(select.value&&select.value!=='auto')out[select.dataset.diagBackend]=select.value});writeLocal(BB_BACKEND_KEY,out);return out}
   async function copyText(value,button){if(!button)return false;let copied=false;try{if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function'){await navigator.clipboard.writeText(value);copied=true}}catch(_){}if(!copied){const area=document.createElement('textarea');area.value=value;area.readOnly=true;area.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(area);area.focus();area.select();area.setSelectionRange(0,area.value.length);try{copied=document.execCommand('copy')}catch(_){}area.remove()}const originalText=button.textContent;button.textContent=copied?'Copied':'Copy failed';setTimeout(()=>{button.textContent=originalText},1200);return copied}
   async function copyBlackbox(){const el=$('race-diag-blackbox'),button=$('race-diag-copy');if(!el||!button)return;await copyText(el.textContent||'',button)}
-  function fullDiagnosticPayload(){const ssd=api.getBaselineDiagnosticState?.()||{};return{schema:'vision-evolution-lab-diagnostic-v3',build:document.documentElement.dataset.build||'unknown',diagnosticMode:DIAG_MODE,userAgent:String(navigator.userAgent||'').slice(0,600),runtimeConfig:{ortVersion:registry.runtime.ort,ortMode:registry.runtime.directOrtMode||BOOT.ortMode||'unknown',ortEntrypoint:registry.runtime.directOrtEntrypoint||BOOT.ortEntrypoint||'unknown',ortSelectionReason:registry.runtime.directOrtReason||BOOT.reason||'unknown',ortOverride:BOOT.override||'',isIOS:Boolean(BOOT.isIOS),actualOrtWasmArtifact:(registry.runtime.directOrtMode||BOOT.ortMode)==='standard-wasm'?'ort-wasm-simd-threaded.wasm':'ort-wasm-simd-threaded.jsep.wasm',wasmThreads:ssd.wasmThreads??null,transformersJsVersion:registry.runtime.transformersJs},capabilities:{navigatorGpu:Boolean(navigator.gpu),cacheApi:'caches'in window,performanceMemory:Boolean(performance.memory),hardwareConcurrency:navigator.hardwareConcurrency||null,deviceMemory:navigator.deviceMemory||null,crossOriginIsolated:Boolean(window.crossOriginIsolated)},previous:bbPrevious,critical:bbCritical,snapshot:bbSnapshot(),memoryProxies:bbMemoryProxies(),events:bbEvents.slice(-200),notes:{processRss:'not exposed by browser',wasmMemory:'not exposed by current runtime APIs',httpCacheHit:'not reliably exposed by fetch; app Cache API hit/miss is logged separately',ortArtifactInference:'artifact family follows the selected official ORT bundle; the browser does not expose native process RSS or allocator ownership',webgpuDeviceLost:'not observed because the diagnostic does not create a second adapter/device for library-owned WebGPU runtimes',imagePixelsPersisted:false,localFilePathPersisted:false}}}
+  function fullDiagnosticPayload(){const ssd=api.getBaselineDiagnosticState?.()||{};return{schema:'vision-evolution-lab-diagnostic-v4',build:document.documentElement.dataset.build||'unknown',diagnosticMode:DIAG_MODE,userAgent:String(navigator.userAgent||'').slice(0,600),runtimeConfig:{ortVersion:registry.runtime.ort,ortMode:registry.runtime.directOrtMode||BOOT.ortMode||'unknown',ortEntrypoint:registry.runtime.directOrtEntrypoint||BOOT.ortEntrypoint||'unknown',ortSelectionReason:registry.runtime.directOrtReason||BOOT.reason||'unknown',ortOverride:BOOT.override||'',isIOS:Boolean(BOOT.isIOS),expectedOrtWasmArtifact:BOOT.ortExpectedWasmArtifact||null,wasmThreads:ssd.wasmThreads??null,transformersJsVersion:registry.runtime.transformersJs},capabilities:{navigatorGpu:Boolean(navigator.gpu),cacheApi:'caches'in window,performanceMemory:Boolean(performance.memory),hardwareConcurrency:navigator.hardwareConcurrency||null,deviceMemory:navigator.deviceMemory||null,crossOriginIsolated:Boolean(window.crossOriginIsolated)},previous:bbPrevious,critical:bbCritical,snapshot:bbSnapshot(),memoryProxies:bbMemoryProxies(),events:bbEvents.slice(-200),notes:{processRss:'not exposed by browser',wasmMemory:'not exposed by current runtime APIs',httpCacheHit:'not reliably exposed by fetch; app Cache API hit/miss is logged separately',ortArtifactInference:'expectedOrtWasmArtifact is derived from the direct ORT bundle, not an observed resource request; it does not describe separate runtimes',webgpuDeviceLost:'not observed because the diagnostic does not create a second adapter/device for library-owned WebGPU runtimes',imagePixelsPersisted:false,localFilePathPersisted:false}}}
   async function copyFullDiagnostic(){const button=$('race-diag-copy-full');if(!button)return;await copyText(JSON.stringify(fullDiagnosticPayload(),null,2),button)}
   function setupDiagnosticControls(){
     if(!DEEP)return;
@@ -457,10 +459,13 @@ ${tail||'—'}`;}
   function publishRaceInsights(){document.dispatchEvent(new CustomEvent('vision:racebenchmark',{detail:{results:benchmarkSnapshot()}}))}
   window.VisionRaceInsights=Object.freeze({snapshot:benchmarkSnapshot});
   function setBench(spec,samples,record=true){
-    const prefix=spec.prefix,backend=spec.backend(),root=$(`rb-${prefix}-backend`);if(!root)return;
-    const inf=samples.map(x=>x.infMs),tot=samples.map(x=>x.totalMs),stats={key:spec.key,label:spec.label,backend,p50:median(inf),p90:percentile(inf,.9),total:median(tot),cv:cv(inf),timingBoundary:spec.timingBoundary};
-    root.textContent=backend;$(`rb-${prefix}-p50`).textContent=ms(stats.p50);$(`rb-${prefix}-p90`).textContent=ms(stats.p90);$(`rb-${prefix}-total`).textContent=ms(stats.total);$(`rb-${prefix}-cv`).textContent=`${stats.cv.toFixed(1)}%`;
+    const prefix=spec.prefix,root=$(`rb-${prefix}-backend`);if(!root)return;
+    const selectedBackends=[...new Set(samples.map(x=>x.backend).filter(Boolean))],backend=selectedBackends.length===1?selectedBackends[0]:selectedBackends.length>1?'Mixed':'Unknown';
+    const runtime=spec.timingBoundary==='ort-session'?BOOT.ortEntrypoint||'Direct ONNX Runtime Web':`Transformers.js ${registry.runtime.transformersJs}`;
+    const inf=samples.map(x=>x.infMs),tot=samples.map(x=>x.totalMs),stats={key:spec.key,label:spec.label,backend,runtime,selectedBackends:selectedBackends.join(' → '),p50:median(inf),p90:percentile(inf,.9),total:median(tot),cv:cv(inf),timingBoundary:spec.timingBoundary};
+    root.textContent=backend==='Mixed'?`Mixed: ${stats.selectedBackends}`:backend;$(`rb-${prefix}-p50`).textContent=ms(stats.p50);$(`rb-${prefix}-p90`).textContent=ms(stats.p90);$(`rb-${prefix}-total`).textContent=ms(stats.total);$(`rb-${prefix}-cv`).textContent=`${stats.cv.toFixed(1)}%`;
     if(record){state.benchmarkResults[spec.key]=stats;publishRaceInsights()}
+    return stats;
   }
   async function benchmarkRace(diagnostic=false,options={}){
     if(!state.image||state.benchmarking||state.sanityRunning)return;
@@ -486,12 +491,12 @@ ${tail||'—'}`;}
             const runNo=i+1,traceRun=diagnostic&&spec.key===traceKey;
             $('race-benchmark-note').textContent=spec.label+': '+runNo+'/'+runs+' warm runs…';
             if(traceRun)writeDiag(spec.key+'-run-'+runNo+'-start',{run:runNo,runs});
-            const result=await spec.run(runOptions);samples.push({infMs:result.infMs,totalMs:result.totalMs});
+            const result=await spec.run(runOptions);samples.push({infMs:result.infMs,totalMs:result.totalMs,backend:spec.backend()});
             if(traceRun)writeDiag(spec.key+'-run-'+runNo+'-complete',{run:runNo,runs});
             await sleepFrame();
           }
-          setBench(spec,samples,!diagnostic);
-          if(diagnostic)writeDiag(spec.key+'-20-complete');
+          const stats=setBench(spec,samples,!diagnostic);
+          if(diagnostic)writeDiag(spec.key+'-20-complete',{selectedBackends:stats?.selectedBackends||'',runtime:stats?.runtime||''});
         }finally{
           if(diagnostic&&spec.key===keepKey){
             keptResident=true;writeDiag(spec.key+'-dispose-skipped',{keptResident:true});

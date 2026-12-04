@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en" data-build="2026.10.18-v0.27.2">
+<html lang="en" data-build="2026.12.04-v0.27.3">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="description" content="Vision Evolution Lab: run object detection locally in your browser and explore how computer vision evolved.">
   <meta name="theme-color" content="#f5f0e7">
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=0.27.2">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=0.27.3">
   <title>Vision Evolution Lab</title>
   <script>
     (() => {
-      const CURRENT_BUILD = '2026.10.18-v0.27.2';
+      const CURRENT_BUILD = '2026.12.04-v0.27.3';
       const VERSION_FILE = 'version.json';
       const LAST_CHECK_KEY = 'vel:last-version-check';
       let checking = false;
@@ -52,7 +52,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=0.27.2">
+  <link rel="stylesheet" href="assets/css/styles.css?v=0.27.3">
 </head>
 <body>
   <main class="shell">
@@ -235,7 +235,7 @@
               <div class="metric"><span>Cross-origin isolated</span><b id="d-isolated">—</b></div>
               <div class="metric"><span>Model input</span><b id="d-input">—</b></div>
             </div>
-            <div class="benchmark-note">On iOS, browser brand and engine are reported separately. Direct ONNX Runtime models default to the standard non-JSEP WASM bundle on iOS to avoid the WebKit/JSEP memory-growth failure class under investigation; desktop keeps the JSEP/WebGPU bundle. Diagnostic overrides: <span class="kbd">?ort=wasm</span> or <span class="kbd">?ort=jsep</span>. GitHub Pages normally runs without cross-origin isolation, so multi-threaded WASM may be unavailable.</div>
+            <div class="benchmark-note">On iOS, browser brand and engine are reported separately. Direct ONNX Runtime models default to the standard non-JSEP WASM bundle on iOS to avoid the WebKit/JSEP memory-growth failure class under investigation; desktop uses the WebGPU / Asyncify bundle. Diagnostic overrides: <span class="kbd">?ort=wasm</span> or <span class="kbd">?ort=webgpu</span>. GitHub Pages normally runs without cross-origin isolation, so multi-threaded WASM may be unavailable.</div>
           </div>
           <div class="research">
             <div class="research-label">Research provenance</div>
@@ -357,7 +357,7 @@
           <div class="status error" id="race-diag-crash" hidden></div>
           <div id="race-blackbox-tools" hidden>
           <div class="status" id="race-diag-controls">
-            <div class="tiny"><b>Diagnostic plan</b> · diag=3 enables crash-safe telemetry and manual model/backend probes. Use <span class="kbd">ort=wasm</span> or <span class="kbd">ort=jsep</span> only for an intentional runtime A/B.</div>
+            <div class="tiny"><b>Diagnostic plan</b> · diag=3 enables crash-safe telemetry and manual model/backend probes. Use <span class="kbd">ort=wasm</span> or <span class="kbd">ort=webgpu</span> only for an intentional runtime A/B.</div>
             <div id="race-diag-models" style="margin-top:6px"></div>
             <div id="race-diag-backends" class="tiny" style="margin-top:4px"></div>
             <div style="margin-top:6px"><button class="btn secondary" id="race-diag-all" type="button">Select all</button> <button class="btn secondary" id="race-diag-none" type="button">Clear</button> <label class="tiny" for="race-diag-settle" style="margin-left:8px">Inter-model settle <select id="race-diag-settle"><option value="0">0 ms</option><option value="250">250 ms</option><option value="1000">1000 ms</option><option value="3000">3000 ms</option></select></label></div>
@@ -376,10 +376,11 @@
           <div class="tiny">Run the race once before benchmarking. Each adapter declares its timing boundary; startup remains excluded.</div>
         </div>
         <div class="race-benchmark-table">
-          <div class="race-benchmark-row head"><span>Model</span><b>Backend</b><b>p50</b><b>p90</b><b>p50 E2E</b><b title="Variation in inference times across the 20 runs; lower means more consistent timing, not better accuracy.">Timing variation</b></div>
+          <div class="race-benchmark-row head"><span>Model</span><b>Provider / device</b><b>p50</b><b>p90</b><b>p50 E2E</b><b title="Variation in inference times across the 20 runs; lower means more consistent timing, not better accuracy.">Timing variation</b></div>
           <div id="race-benchmark-body"></div>
         </div>
         <div class="note">Timing variation shows how much the 20 inference times differ relative to their average. A lower percentage means more consistent timing; it does not measure detection accuracy.</div>
+        <div class="note" id="race-benchmark-runtime"></div>
         <div class="note" id="race-benchmark-note">Not benchmarked yet.</div>
       </div>
 
@@ -598,25 +599,25 @@
     <canvas id="input-canvas" hidden></canvas>
     <canvas id="benchmark-canvas" hidden></canvas>
     <canvas id="historical-model-work" hidden></canvas>
-    <footer class="footer"><span>v0.27.2 · static GitHub Pages</span><span>Runtime: <span class="kbd">onnxruntime-web 1.30.0 · platform-selected bundle</span> · <a href="docs/BENCHMARK_METHODOLOGY.md">methodology</a> · <a href="docs/MODEL_CATALOG.md">model catalog</a> · <a href="docs/README.md">docs</a> · <a href="docs/THIRD_PARTY_LICENSES.md">third-party notices</a></span></footer>
+    <footer class="footer"><span>v0.27.3 · static GitHub Pages</span><span>Runtime: <span class="kbd">onnxruntime-web 1.30.0 · platform-selected bundle</span> · <a href="docs/BENCHMARK_METHODOLOGY.md">methodology</a> · <a href="docs/MODEL_CATALOG.md">model catalog</a> · <a href="docs/README.md">docs</a> · <a href="docs/THIRD_PARTY_LICENSES.md">third-party notices</a></span></footer>
   </main>
 
-  <script src="src/core/runtime-bootstrap.js?v=0.27.2"></script>
-  <script src="src/core/preprocessing.js?v=0.27.2"></script>
-  <script src="src/models/models.js?v=0.27.2"></script>
-  <script src="src/core/detection-metrics.js?v=0.27.2"></script>
-  <script src="src/core/model-runtime.js?v=0.27.2"></script>
-  <script src="src/core/model-loader.js?v=0.27.2"></script>
-  <script src="src/core/external-data-store.js?v=0.27.2"></script>
-  <script src="src/core/model-storage.js?v=0.27.2"></script>
-  <script src="src/app.js?v=0.27.2"></script>
-  <script src="src/models/lwdetr-postprocess.js?v=0.27.2"></script>
-  <script src="src/models/historical-detectors.js?v=0.27.2"></script>
-  <script src="src/models/race.js?v=0.27.2"></script>
-  <script src="src/efficiency.js?v=0.27.2"></script>
-  <script src="src/resolution-microscope.js?v=0.27.2"></script>
-  <script src="src/architecture-explorer.js?v=0.27.2"></script>
-  <script src="src/model-cache.js?v=0.27.2"></script>
-  <script src="src/history/history-experiments.js?v=0.27.2"></script>
+  <script src="src/core/runtime-bootstrap.js?v=0.27.3"></script>
+  <script src="src/core/preprocessing.js?v=0.27.3"></script>
+  <script src="src/models/models.js?v=0.27.3"></script>
+  <script src="src/core/detection-metrics.js?v=0.27.3"></script>
+  <script src="src/core/model-runtime.js?v=0.27.3"></script>
+  <script src="src/core/model-loader.js?v=0.27.3"></script>
+  <script src="src/core/external-data-store.js?v=0.27.3"></script>
+  <script src="src/core/model-storage.js?v=0.27.3"></script>
+  <script src="src/app.js?v=0.27.3"></script>
+  <script src="src/models/lwdetr-postprocess.js?v=0.27.3"></script>
+  <script src="src/models/historical-detectors.js?v=0.27.3"></script>
+  <script src="src/models/race.js?v=0.27.3"></script>
+  <script src="src/efficiency.js?v=0.27.3"></script>
+  <script src="src/resolution-microscope.js?v=0.27.3"></script>
+  <script src="src/architecture-explorer.js?v=0.27.3"></script>
+  <script src="src/model-cache.js?v=0.27.3"></script>
+  <script src="src/history/history-experiments.js?v=0.27.3"></script>
 </body>
 </html>
