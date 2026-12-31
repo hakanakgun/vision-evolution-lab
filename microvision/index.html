@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f0e7">
+<title>MicroVision · Yaya takibi</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a href="https://hakanakgun.github.io/vision-evolution-lab/"><i></i> Vision Evolution Lab</a><span>MicroVision</span></header>
+<main>
+<div class="intro"><div><h1>Yaya takibi</h1><p>Kamera, video veya fotoğrafla dene. Görüntüler cihazında işlenir.</p></div>
+<div class="actions"><button id="open">Fotoğraf veya video aç</button><button id="cam">Kamerayı aç</button></div></div>
+<input type="file" accept="image/*,video/*" id="file" hidden>
+<section>
+<div id="drop">
+<div id="frame"><canvas id="screen" width="640" height="427" aria-label="Tespit edilen kişilerin kutularla gösterildiği görüntü"></canvas></div>
+<div class="bar"><span id="status" role="status">Örnek açılıyor…</span><button id="pause" hidden>Duraklat</button><button id="reset">Örneğe dön</button></div>
+</div>
+<aside>
+<h2>Görüntüdeki kişi</h2><strong id="count">–</strong>
+<div class="row"><span>Analiz süresi</span><output id="ms">–</output></div>
+<hr>
+<div class="row"><label for="threshold">Algılama eşiği</label><output id="val">0,20</output></div>
+<input type="range" id="threshold" min="-0.5" max="1.5" step="0.05" value="0.2">
+<div class="row small"><span>Daha hassas</span><span>Daha seçici</span></div>
+<label class="toggle"><input type="checkbox" id="labels" checked>Takip numaraları</label>
+<label class="toggle"><input type="checkbox" id="trails" checked>Hareket izleri</label>
+<hr>
+<p>En iyi sonuç için kişilerin baştan ayağa göründüğü bir açı seç. Yakın planda ve kalabalıkta kişiler atlanabilir, takip numaraları değişebilir.</p>
+</aside>
+</section>
+<footer><span>HOG + SVM · 3.780 adet 8 bit katsayı · <a href="NOTICE.txt">Lisans</a></span><span>Örnek: <a href="https://www.flickr.com/photos/maggiew/6255196340/">Kitchen</a> · Maggie W · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></span></footer>
+</main>
+<script src="weights.js"></script>
+<script src="detector.js"></script>
+<script src="app.js"></script>
+</body></html>

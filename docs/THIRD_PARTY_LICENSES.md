@@ -181,3 +181,6 @@ For the three additional images, the COCO instance metadata used to construct th
 - Browser conversion: [onnx-community/dinov3-vits16-pretrain-lvd1689m-ONNX](https://huggingface.co/onnx-community/dinov3-vits16-pretrain-lvd1689m-ONNX), pinned revision `48988dfe73065df8d6f5ccc0edc7c8bcf307de41`. The q4 ONNX graph and external-data sidecar total approximately 14.9 MB; fetched at runtime and not bundled or redistributed by this repository.
 - Hugging Face metadata declares `license: other` and `dinov3-license`. This is a custom Meta DINOv3 license, not an Apache-2.0/MIT declaration. The pinned model card links the applicable terms; review them before use.
 - The app uses the Transformers.js image-feature-extraction pipeline to expose 196 spatial patch vectors. No detector head, classifier, training dataset, or paper-level accuracy claim is added.
+## MicroVision pedestrian detector
+
+The standalone [MicroVision page](../microvision/index.html) uses the default pedestrian SVM coefficients from [OpenCV 4.10.0 hog.cpp](https://github.com/opencv/opencv/blob/4.10.0/modules/objdetect/src/hog.cpp), quantized locally to int8. See the [source notice and Apache 2.0 terms](../microvision/NOTICE.txt) and [implementation notes](../microvision/README.md). Its sample reuses the existing Kitchen photograph documented in [Benchmark samples](BENCHMARK_SAMPLES.md).

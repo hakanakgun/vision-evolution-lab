@@ -1,0 +1,36 @@
+*{box-sizing:border-box}
+:root{--bg:#f5f0e7;--paper:#fffdf8;--ink:#171915;--muted:#605f56;--line:#d9d2c6;--sage:#1d6f63}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+header,main{width:min(1140px,92%);margin:auto}
+header,.intro,.actions,.row,.bar,footer,header a,.toggle{display:flex;align-items:center;gap:12px}
+header,.intro,.row,.bar,footer{justify-content:space-between}
+header{padding:22px 0;border-bottom:1px solid var(--line)}
+a{color:inherit}header a{text-decoration:none;font-weight:700;letter-spacing:-.5px}
+i{width:25px;height:25px;background:radial-gradient(circle,var(--sage) 26%,transparent 30%);border:3px solid var(--sage);border-radius:50% 12%}
+header span,output,.small,footer,.bar{font:13px/1.5 ui-monospace,monospace}
+header span{color:var(--sage);font-weight:bold}
+.intro{margin:36px 0 26px;flex-wrap:wrap}
+h1{font-size:clamp(36px,5vw,58px);letter-spacing:-.055em;line-height:1.1;margin:0 0 10px}
+p,footer,.small{color:var(--muted);margin:0}
+button{cursor:pointer;border:1px solid var(--line);border-radius:11px;font:600 14px system-ui;padding:14px 18px;background:var(--paper);color:var(--ink)}
+#cam{background:var(--sage);color:white;border-color:var(--sage)}
+button:hover{filter:brightness(.94)}
+section{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start}
+aside,#drop{background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+#drop.drag{outline:4px dashed var(--sage)}
+#frame{background:#222720;display:grid;place-items:center}
+canvas{display:block;width:100%;max-height:68vh;object-fit:contain}
+.bar{padding:12px 16px;flex-wrap:wrap}
+.bar button{padding:8px 10px;font-size:13px}
+#status{flex:1;overflow-wrap:anywhere;min-width:100px}
+aside{padding:24px}
+h2{margin:0;font-size:16px;font-weight:550}
+strong{display:block;font:600 76px/1.15 system-ui;color:var(--sage);letter-spacing:-4px;margin-bottom:15px}
+hr{border:0;border-top:1px solid var(--line);margin:21px 0}
+input{accent-color:var(--sage);cursor:pointer;margin:0}
+input[type=range]{width:100%;margin:18px 0 6px}
+.toggle{margin-top:18px}
+.toggle input{width:19px;height:19px}
+aside p{font-size:14px}
+footer{margin:24px 0 40px;flex-wrap:wrap;font-size:12px}
+@media(max-width:850px){section{grid-template-columns:1fr}aside{padding:20px}strong{font-size:48px}header{padding:16px 0}.intro{margin:22px 0 16px}.actions{width:100%;gap:8px}.actions button{padding:13px 6px;flex:auto;font-size:13px}.intro p{font-size:14px}header a{font-size:14px}.small{font-size:12px}.bar{padding:10px;gap:6px}}
